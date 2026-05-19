@@ -1,0 +1,13 @@
+- name: Provision Multiple Servers
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Ensure server_list is provided
+      fail:
+        msg: "Please provide a server_list via survey."
+      when: server_list is not defined
+
+    - name: Provisioning Loop
+      debug:
+        msg: "Provisioning {{ item.name }} with IP {{ item.ip }}"
+      loop: "{{ server_list }}"

@@ -1,13 +1,15 @@
-- name: Provision Multiple Servers
+---
+- name: Provision Servers from Survey
   hosts: localhost
   gather_facts: false
   tasks:
-    - name: Ensure server_list is provided
-      fail:
-        msg: "Please provide a server_list via survey."
-      when: server_list is not defined
+    - name: Parse the survey string into a list
+      set_fact:
+        # This converts the raw text into a loopable object
+        server_data: "{{ server_list | from_yaml }}"
 
     - name: Provisioning Loop
       debug:
         msg: "Provisioning {{ item.name }} with IP {{ item.ip }}"
-      loop: "{{ server_list }}"
+      loop: "{{ server_data }}"
+      when: server_data is not string  # Safety check
